@@ -25,7 +25,7 @@ published package exactly as any other consumer would, which is also why it is n
 `miEUDIverifier.sln`:
 
 ```xml
-<PackageReference Include="miEUDIverifier.Core" Version="2.1.0" />
+<PackageReference Include="miEUDIverifier.Core" Version="2.2.0" />
 ```
 
 Two calls are the whole integration:
@@ -188,6 +188,10 @@ Also verified, against a presentation captured from a real wallet: with the two 
 the PID signer resolves as trusted through its `x5c`, and a single altered byte in an
 issuer-signed item is caught as `mdoc_digest_mismatch`, naming the element and its `digestID`.
 
+**Verified again on 2026-11-30** with package 2.2.0 on Tessio.Verifier 0.39.0 and certificates from
+the EUDI Hub — through this repository's web app, which runs the same package code, locally and in
+production. The record of the first run follows.
+
 **Verified end to end against the real German EUDI Wallet** on 2026-11-11, with the production
 access certificate and the wallet posting to this host through a temporary tunnel:
 
@@ -308,9 +312,14 @@ confirmation, and showing it is the point. This sample leaves it on.
 `VerifierOptions.PublicTrustListSources`. It is an allowlist by design, not a rule guessing which
 strings are safe.
 
-**Serve your own return page.** `MapTessioVerifier` maps the route and no release up to 0.39.0 has an option to turn
-it off, but a host can shadow it the same way this sample shadows the hosted start page — with
-middleware ahead of routing:
+**Serve your own return page.** Since package 2.2.0 that is one setting:
+`InProcessVerifierOptions.ReturnPageHtml` takes a complete HTML document and serves it for every
+`{RoutePrefix}/{session}/return` request. Leave it unset for a same-device flow, because the
+library's page also redeems the response code. Underneath, `MapTessioVerifier` maps the route and
+no release up to 0.39.0 has an option to turn it off (upstream has merged one, `ReturnRedirect`, not
+yet released), so the package shadows it the way it shadows the hosted start page — with
+middleware ahead of routing. A host on an older package, or one that wants a redirect rather than a
+page, can do the same:
 
 ```csharp
 app.Use(async (context, next) =>

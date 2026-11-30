@@ -113,7 +113,10 @@ deinem Namen Ausweisdaten anfragen.
       SCHRITT-FUER-SCHRITT.md, Schritt 4. Das ist der Fehler, der einen
       kompletten Testlauf kostet, weil er erst in der Wallet auffällt.
 
-      Woher: SPRIND-Sandbox, https://sandbox.eudi-wallet.org/
+      Woher: EUDI Hub, https://portal.eudi-hub.gov.de/ (die Übergangs-Sandbox
+      sandbox.eudi-wallet.org wird seit dem 19.11.2026 nicht mehr unterstützt).
+      Der Hub liefert Zertifikat und Schlüssel getrennt; die .p12 baust du
+      dann selbst, siehe SCHRITT-FUER-SCHRITT.md, Schritt 4b.
 
   (2) Das Registrierungszertifikat (Registration Certificate), ein langer
       Text in einer Zeile (ein JWT, drei mit Punkt getrennte Blöcke).
@@ -124,7 +127,7 @@ deinem Namen Ausweisdaten anfragen.
       werden, Byte für Byte, weil die Wallet eine Signatur über genau diese
       Zeichen prüft. Kein Umbruch, kein Leerzeichen, nichts "aufräumen".
 
-      Woher: ebenfalls SPRIND-Sandbox, zusammen mit (1).
+      Woher: ebenfalls EUDI Hub, zusammen mit (1).
 
   Was du mit (1) und (2) NICHT tun solltest:
     - nicht ins Git-Repository legen (der Ordner "cert/" ist genau dafür

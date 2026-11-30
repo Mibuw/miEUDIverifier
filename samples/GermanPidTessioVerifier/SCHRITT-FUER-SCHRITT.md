@@ -43,7 +43,7 @@ Rechne mit 30–45 Minuten, wenn du die Zertifikate schon hast.
 | ☐ | .NET SDK 8 oder neuer | [Schritt 2](#2-net-installieren) |
 | ☐ | `openssl` und `curl` | bei macOS/Linux dabei; bei Windows in Git Bash enthalten |
 | ☐ | Kein Docker, kein Git, kein Klon dieses Repositorys | — |
-| ☐ | Ein Smartphone mit der **deutschen EUDI-Wallet** und einem **Test-PID** darin | SPRIND-Sandbox |
+| ☐ | Ein Smartphone mit der **deutschen EUDI-Wallet** und einem **Test-PID** darin | Closed Beta von SPRIND; der Test-PID kommt beim Einrichten der Wallet dazu |
 | ☐ | Das **Zugriffszertifikat** als `.p12` (plus Passwort, falls eines gesetzt ist) — oder Zertifikat und Schlüssel als PEM, dann [Schritt 4b](#4b-du-hast-nur-pem-dateien-dann-baust-du-die-p12-selbst) | [Schritt 4](#4-die-zwei-zertifikate-besorgen) |
 | ☐ | Das **Registrierungszertifikat** (ein langer Text in einer Zeile) | [Schritt 4](#4-die-zwei-zertifikate-besorgen) |
 | ☐ | Die **Trust Anchors** des Ausstellers | zwei Befehle, [Schritt 6](#6-trust-anchors-holen) |
@@ -87,7 +87,7 @@ dotnet add package miEUDIverifier.Core
 ```
 
 **Was du sehen musst:** `Wiederherstellung erfolgreich.` und in der `.csproj` eine Zeile
-`<PackageReference Include="miEUDIverifier.Core" Version="2.1.0" />` (oder neuer).
+`<PackageReference Include="miEUDIverifier.Core" Version="2.2.0" />` (oder neuer).
 
 Das ist **ein** Paket, nicht zwei. `Tessio.Verifier`, das die Protokollarbeit macht, kommt als
 Abhängigkeit mit — du musst es nicht hinzufügen und nicht direkt benutzen.
@@ -217,13 +217,14 @@ Schritte.
 
 ## 4. Die zwei Zertifikate besorgen
 
-Beide kommen aus der **SPRIND-Sandbox**: <https://sandbox.eudi-wallet.org/>
+Beide kommen aus dem **EUDI Hub**: <https://portal.eudi-hub.gov.de/>
 
-> Seit kurzem gibt es daneben ein Portal unter <https://portal.eudi-hub.gov.de/> („Organisations­
-> verwaltungsportal"). Was dort ausgestellt wird, ist von außen nicht erkennbar — die Sandbox ist
-> der Weg, über den es hier funktioniert hat, und sie leitet nicht auf das Portal um. Egal woher dein
+> Bis zum 19. November 2026 stellte die Übergangs-Sandbox <https://sandbox.eudi-wallet.org/> die
+> Zertifikate aus. Sie wird nicht mehr unterstützt, und ihre Zertifikate funktionieren in aktuellen
+> Wallet-Versionen nicht mehr. Im Hub legst du ein Konto an, registrierst deine Organisation, legst
+> fest, welche Attribute du abfragst, und erzeugst daraus die Zertifikate. Egal woher dein
 > Zertifikat kommt: **lies die Endpunkte aus dem Zertifikat selbst** statt sie anzunehmen, denn sie
-> haben sich bei dieser Sandbox schon einmal geändert.
+> haben sich schon mehrfach geändert.
 >
 > ```bash
 > openssl x509 -in access.crt -noout -ext authorityInfoAccess,crlDistributionPoints
@@ -233,7 +234,8 @@ Dort registrierst du dich als Relying Party (Prüfstelle) und bekommst:
 
 **(1) Das Zugriffszertifikat** — es beweist der Wallet, *wer* fragt.
 Du brauchst es als PKCS#12-Datei (Endung `.p12` oder `.pfx`) **mit privatem Schlüssel**, plus das
-Passwort dazu. Lege einen Ordner dafür an, der **außerhalb** deines Projekts liegt — damit er
+Passwort dazu. Der Hub liefert Zertifikat und Schlüssel getrennt — dann baust du die `.p12` in
+[Schritt 4b](#4b-du-hast-nur-pem-dateien-dann-baust-du-die-p12-selbst) selbst. Lege einen Ordner dafür an, der **außerhalb** deines Projekts liegt — damit er
 nicht versehentlich in einem Repository oder Container-Image landet:
 
 ```bash
@@ -256,6 +258,11 @@ Speichere es in `~/eudi-zertifikate/registration-certificate.txt` — unter Wind
 > **Warum so pedantisch:** Die Wallet prüft eine Signatur über **genau diese Zeichen**. Ein
 > zusätzlicher Zeilenumbruch, ein Leerzeichen am Ende oder ein „aufgeräumtes" Format macht die
 > Signatur ungültig, und die Wallet bricht ab, bevor sie dich überhaupt fragt.
+
+> **Prüfe das Registrierungszertifikat, bevor du es einsetzt.** Es kann Fehler enthalten, die erst
+> die Wallet bemerkt — ein Tippfehler in einem Attributnamen, ein mdoc-Eintrag mit falschem
+> `format`. Wie du den Inhalt liest und was drinstehen muss, steht in
+> [`docs/german-pid-presentation.md`](../../docs/german-pid-presentation.md).
 
 ### 4b. Du hast nur PEM-Dateien? Dann baust du die `.p12` selbst
 
@@ -598,7 +605,7 @@ Seite ausliefern kannst, steht in der
 | Was du siehst | Was es bedeutet | Was zu tun ist |
 |---|---|---|
 | `'PublicBaseUrl' is required` o. ä. | eine Variable aus Schritt 8 fehlt oder ist leer | Namen und Groß-/Kleinschreibung prüfen; in derselben Shell starten, in der du sie gesetzt hast |
-| `Could not load file or assembly 'Microsoft.Bcl.Cryptography'` beim Start | net10.0-Projekt mit einem Paket vor 2.1.0, das nur net8.0 liefert | auf `miEUDIverifier.Core` 2.1.0 aktualisieren, oder `<TargetFramework>net8.0</TargetFramework>` setzen |
+| `Could not load file or assembly 'Microsoft.Bcl.Cryptography'` beim Start | net10.0-Projekt mit einem Paket vor 2.1.0, das nur net8.0 liefert | auf `miEUDIverifier.Core` 2.1.0 oder neuer aktualisieren, oder `<TargetFramework>net8.0</TargetFramework>` setzen |
 | Wallet erreicht nichts, Seite bleibt beim QR-Code | Tunnel zeigt auf einen anderen Port als die Anwendung | `dotnet new web` vergibt einen zufälligen Port, siehe [Schritt 9](#9-starten) |
 | `No issuer trust anchor found in '…'` | Ordner leer oder falscher Pfad | [Schritt 6](#6-trust-anchors-holen) |
 | Start bricht mit `has no private key` ab | die `.p12` enthält kein Schlüsselmaterial | neu exportieren, **mit** privatem Schlüssel |

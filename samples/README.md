@@ -6,7 +6,7 @@ settings in the web server's own configuration. It has **no project reference in
 repository** — it pulls the library from NuGet exactly as any other consumer would:
 
 ```xml
-<PackageReference Include="miEUDIverifier.Core" Version="2.1.0" />
+<PackageReference Include="miEUDIverifier.Core" Version="2.2.0" />
 ```
 
 It is deliberately **not** part of `miEUDIverifier.sln`, so building the repository never depends on
@@ -24,12 +24,12 @@ Which to use:
 
 | | `GermanPidVerifier` | `GermanPidTessioVerifier` |
 |---|---|---|
-| NuGet package | `miEUDIverifier.Core` 2.1.0 | `miEUDIverifier.Core` 2.1.0 |
+| NuGet package | `miEUDIverifier.Core` 2.2.0 | `miEUDIverifier.Core` 2.2.0 |
 | Verifier backend | the Kotlin reference container | none |
 | Access and registration certificate | in the backend's configuration | in the application's configuration |
 | Credential format | `mso_mdoc` or `dc+sd-jwt`, either/or | `mso_mdoc` |
 | Revocation checked | yes, by the backend | **no** — see that sample's README |
-| Real wallet presentation | verified end to end | verified end to end (2026-11-11) |
+| Real wallet presentation | verified end to end | verified end to end (2026-11-11); package 2.2.0 again on 2026-11-30, through this repository's web app |
 
 If you have never done this before, start with
 [`GermanPidTessioVerifier/SCHRITT-FUER-SCHRITT.md`](GermanPidTessioVerifier/SCHRITT-FUER-SCHRITT.md):
@@ -58,10 +58,12 @@ Both samples therefore show the same package from its two sides. The difference 
 This is the hard part, and no amount of client configuration substitutes for it.
 
 A verifier backend signs every authorization request object with **one** access certificate for
-**one** trust ecosystem. The German wallet trusts the German Relying-Party Access CA, so you need:
+**one** trust ecosystem. The German wallet trusts access certificates from the EUDI Hub, so you
+need:
 
 1. **A backend of your own** — the EUDI reference `eudi-srv-verifier-endpoint` container — holding
-2. **an access certificate** issued by the [SPRIND registrar](https://sandbox.eudi-wallet.org/), and
+2. **an access certificate** issued by the [EUDI Hub](https://portal.eudi-hub.gov.de/) (the interim
+   SPRIND sandbox lost support on 19 November 2026), and
 3. **a registration certificate**, which decides which attributes you may ask for.
 
 [`docker/docker-compose.de-backend.yml`](../docker/docker-compose.de-backend.yml) is a commented

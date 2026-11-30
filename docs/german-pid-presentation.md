@@ -1,4 +1,4 @@
-# Presenting a German PID end-to-end (SPRIND sandbox / d-you wallet)
+# Presenting a German PID end-to-end (EUDI Hub / d-you wallet)
 
 This document covers what it takes to get a **complete** German PID presentation — not just a
 trusted connection, but the wallet actually releasing attributes. It picks up where
@@ -20,12 +20,23 @@ back empty-handed.
 > as one element with `format: "registration_cert"`. The spelling rules for the granted claims are
 > unchanged — and so is the failure mode when they are wrong.
 
-## 0. Status — full PID attribute set verified (2026-11-04)
+> **Update, 2026-11-30.** The certificates now come from the EUDI Hub instead of the interim SPRIND
+> sandbox. A newer wallet build also checks the registration certificate in a validator of its own
+> (`WrpRegistrationValidator`); on 2026-11-30 it refused correct certificates for at least half an
+> hour before it cleared — see the end of section 1.
 
-Since **4 November 2026** the `de` backend completes a presentation of all seven PID attributes
-against the d-you wallet (SPRIND sandbox). The request offers both credential formats as
-alternatives and the wallet picks one per presentation; both have been exercised — `dc+sd-jwt` at
-14:19 UTC, `mso_mdoc` at 14:28.
+## 0. Status — full PID attribute set verified (last on 2026-11-30)
+
+**In process — since 2026-11-11, last verified 2026-11-30.** The application presents all seven PID
+attributes as `mso_mdoc` with no verifier backend, on Tessio.Verifier 0.39.0, with access and
+registration certificates from the EUDI Hub. The registration certificate in production since
+2026-11-30 declares its mdoc entry as `format: "mso_mdoc"` with `meta.doctype_value`.
+
+**Through a backend — verified 2026-11-04.** The `de` backend completed a presentation of all seven
+PID attributes against the d-you wallet, then with SPRIND sandbox certificates. The request offered
+both credential formats as alternatives and the wallet picked one per presentation; both were
+exercised — `dc+sd-jwt` at 14:19 UTC, `mso_mdoc` at 14:28. The table and log below are from that
+run.
 
 | | |
 |---|---|
@@ -103,8 +114,26 @@ failure, and the access certificate is not at fault. One attribute over the line
 only `given_name` to a `family_name`-only request reproduced it exactly.
 
 This is self-service: reissue the RC in the registrar with one entry per attribute. The access
-certificate and its key stay valid, and `VERIFIER_ORIGINALCLIENTID` does not change — only
-`VERIFIER_INTENDEDUSES_0_REGISTRATIONCERTIFICATE`.
+certificate and its key stay valid and the `client_id` does not change — only the registration
+certificate is replaced: `InProcess:RegistrationCertificatePath` in process, or
+`VERIFIER_INTENDEDUSES_0_REGISTRATIONCERTIFICATE` on a backend.
+
+**Declare the mdoc entry as `mso_mdoc`.** It takes `format: "mso_mdoc"` with `meta.doctype_value`,
+not `dc+sd-jwt` with `meta.vct_values`. A certificate issued the wrong way round did not stop a
+presentation — the wallet build of the time matched claim paths and the type value only — but it is
+wrong, and the one in production was replaced on 2026-11-30.
+
+**A refusal that is not your certificate.** On 2026-11-30 the wallet refused every request for at
+least half an hour with
+
+```
+WrpRegistrationValidator : Error in validate registration certificate: … claimNotFound
+OpenId4VpService : Invalid resolution: .authorizationPolicyNotMet Claim not found: eu.europa.ec.eudi.pid.1/family_name
+```
+
+— against the old certificate and the corrected one alike, and with a credential that held the
+claim. It cleared with no change on the verifier's side. If you see it, retry later before
+reissuing anything.
 
 ## 2. `request_uri` is single-use — and some wallet builds resolve it twice
 
@@ -129,9 +158,23 @@ replayed request object would be invalid. With `get` the JAR carries no `wallet_
 response_uri, state, verifier_info`), which makes it safely replayable should a caching workaround
 ever be needed. `get` also produces a smaller JAR. This repo defaults to `get`.
 
-## 3. Verified working configuration
+## 3. Verified working configurations
 
-App (`mieudiverifier`), `de` backend:
+**In process** — production since 2026-11-11, verified 2026-11-30:
+
+```yaml
+EUDI_VerifierSettings__InProcessBackend: "de"
+EUDI_VerifierSettings__InProcess__PublicBaseUrl: "https://mieudiverifier.mitterbucher.com"
+EUDI_VerifierSettings__InProcess__RoutePrefix: "/verify"
+EUDI_VerifierSettings__InProcess__AccessCertificatePath: "/certs-hub/keystore.p12"
+EUDI_VerifierSettings__InProcess__RegistrationCertificatePath: "/certs-hub/registration-certificate.jwt"
+EUDI_VerifierSettings__InProcess__IssuerTrustAnchorDirectory: "/trust-anchors"
+```
+
+No `RequestedClaims` entry: the package's default is the seven attributes above, which is exactly
+what the registration certificate grants. The response mode is `direct_post.jwt` by default.
+
+**Through a backend** — verified 2026-11-04. App (`mieudiverifier`), `de` backend:
 
 ```yaml
 EUDI_VerifierSettings__Backends__de: "http://eudi-verifier-backend-de:8080"
@@ -192,6 +235,6 @@ for c in pl["dcql_query"]["credentials"]:
 PY
 ```
 
-Use `curl -s "$RU"` for `request_uri_method=get` and `curl -s -X POST "$RU"` for `post`. Either way
-the request object is consumed by this call — the transaction it belongs to cannot be scanned
-afterwards.
+Use `curl -s "$RU"` for `request_uri_method=get` and `curl -s -X POST "$RU"` for `post`. With the
+reference backend the request object is consumed by this call, so the transaction it belongs to
+cannot be scanned afterwards. Either way, start a fresh transaction for the scan.

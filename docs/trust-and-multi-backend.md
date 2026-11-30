@@ -8,9 +8,9 @@ multiple trust ecosystems. It is the reference for the design decisions behind
 > TL;DR — A verifier is only accepted by a wallet if the verifier's signing certificate chains to a
 > Certificate Authority that the wallet **already trusts** (via its trusted list). One signing
 > certificate serves **one** ecosystem. The EUDI reference wallet trusts the `eudiw.dev` reference
-> CA; EUDIWalletDE trusts the German Relying-Party Access CA (obtained via the SPRIND sandbox).
-> Therefore multiple wallets require multiple verifier identities — which the app supports through
-> named backends.
+> CA; EUDIWalletDE trusts the German relying-party access CAs — since 19 November 2026 those of the
+> EUDI Hub, before that the interim SPRIND sandbox's. Therefore multiple wallets require multiple
+> verifier identities — which the app supports through named backends.
 
 > **Update, 2026-11-11.** This document's analysis of the trust model is unchanged and still the
 > reference for it. One of its conclusions is not: it says throughout that each ecosystem needs its
@@ -21,11 +21,18 @@ multiple trust ecosystems. It is the reference for the design decisions behind
 > the EU path still uses one. Read "backend instance" below as "verifier identity", and see the
 > [README](../README.md#why-one-path-needs-no-backend-and-the-other-does) for which is which.
 
+> **Current state, 2026-11-30.** The German path verifies in process, with access and registration
+> certificates from the EUDI Hub — in production since 2026-11-12; the interim SPRIND sandbox lost
+> support on 2026-11-19 — and was last verified end to end on 2026-11-30, on Tessio.Verifier 0.39.0.
+> Section 0 and its worked example record how the German path was first made to work, through a
+> backend and with sandbox certificates. They stay because the failure modes they describe have not
+> gone away.
+
 Trust is only the first gate. Once a wallet accepts the verifier, a second gate decides which
 **attributes** it will actually release — that is the registration certificate, covered in
 [`german-pid-presentation.md`](german-pid-presentation.md).
 
-## 0. Status — both ecosystems verified working (2026-07-28)
+## 0. History — both ecosystems first verified working (2026-07-28)
 
 Since **28 July 2026** the public demo completes a presentation with **both** wallets: the EUDI
 reference wallet against the `eu` backend, and the German EUDI Wallet (SPRIND sandbox) against our
@@ -77,13 +84,14 @@ PID in the wallet had been signed by a Document Signer certificate that had expi
 (`PID DS - 01`, valid until 4 July 2026), while the credential's own MSO still looked valid. The fix
 is to re-issue the PID in the wallet.
 
-### Worked example — the certificate behind the public demo
+### Worked example — the sandbox certificate behind the public demo (July to November 2026)
 
-This is the real RP Access Certificate of the public test instance, so the values above can be
-reproduced with nothing but `openssl`. It is a **sandbox** certificate and public by nature: the
-verifier sends it to every wallet in the request object's `x5c` header. The matching
-`private_key.pem`, `keystore.p12` and `keystore.pass` are **not** in this repository and must never
-be — with the private key anyone could impersonate this verifier. `cert/` is gitignored.
+This was the real RP Access Certificate of the public test instance from July to November 2026,
+so the values above can be reproduced with nothing but `openssl`. It is a **sandbox** certificate
+and public by nature: the verifier sent it to every wallet in the request object's `x5c` header.
+The matching `private_key.pem`, `keystore.p12` and `keystore.pass` are **not** in this repository
+and must never be — with the private key anyone could impersonate this verifier. `cert/` is
+gitignored.
 
 ```
 -----BEGIN CERTIFICATE-----
@@ -119,31 +127,31 @@ AUEYGStoAiEA7JYFAOxqjqFfNlyAjmJDWM20+2u5LTkiNLgVcry9kQg=
 | AIA CA-Issuers | `https://sandbox.eudi-wallet.org/api/ca.der` |
 | CRL | `https://sandbox.eudi-wallet.org/api/status-management/crl` |
 
-> ### ⚠️ The interim sandbox loses support on 19 November 2026
+> ### The interim sandbox lost support on 19 November 2026 — certificates now come from the EUDI Hub
 >
 > From <https://eudi-hub.gov.de/de/start/sandbox-migration> (read 2026-11-12): support for
-> `https://sandbox.eudi-wallet.org/` **ends on 2026-11-19**, and it is not a URL change. The EUDI
-> Wallet app will begin **enforcing revocation lists** for access *and* registration certificates,
-> and certificates issued by the interim sandbox "do not support this mechanism", so they stop
-> working in current and future app versions. Everything in this section describes certificates
-> from that sandbox.
+> `https://sandbox.eudi-wallet.org/` ended on 2026-11-19, and it was not a URL change. The EUDI
+> Wallet app enforces **revocation lists** for access *and* registration certificates, and
+> certificates issued by the interim sandbox "do not support this mechanism". Everything above this
+> box describes certificates from that sandbox.
 >
 > The replacement is the **EUDI Hub**, <https://portal.eudi-hub.gov.de/>, in beta and open for
 > registration: create an account, register the organisation, configure which credentials you issue
-> or request, then mint certificates from that configuration — configuration and issuance are now
+> or request, then mint certificates from that configuration — configuration and issuance are
 > separate steps. ELSTER verification follows in early 2027; until then an organisation name carries
-> an `unverified` prefix. Migration contact: `partner@d-you.help`.
+> an `unverified` prefix. Migration contact: `partner@d-you.help`. The public instance has run on
+> hub certificates since 2026-11-12.
 >
-> **No new technical endpoints are published publicly.** The BMI developer guide still documents the
-> old sandbox and does not mention the hub or revocation enforcement; `api.eudi-hub.gov.de` and
-> `account.eudi-hub.gov.de` — the two backends the portal's own CSP names — expose no OIDC discovery
-> or OpenAPI document. So the new PKI's endpoints can only be read off a certificate the hub issues,
-> which is what the reissue checklist below now does.
+> The hub's PKI, read off its certificates and their AIA on 2026-11-30 — all URLs under
+> `https://eudi-hub.gov.de/trust/`, served as DER (`application/pkix-cert`) despite the `.pem` name:
 >
-> One thing worth asking rather than assuming: the certificate reissued on 2026-11-04 already has a
-> CRL distribution point and the two-level hierarchy described below, and that CRL is refreshed
-> daily — so it may already satisfy the mechanism. It is still hosted on the sandbox that loses
-> support, and public information does not say whether such certificates are covered.
+> ```
+> Common Codes EUDI Hub Sandbox Root CA 01                    sandbox-root.pem
+> ├── … Sandbox Access Certificates CA 01                     sandbox-access-certificates.pem
+> │   └── the relying party's access certificate
+> └── … Sandbox Registration Certificates CA 01               sandbox-registration-certificates.pem
+>     └── the signer of its registration certificates
+> ```
 >
 > #### A hub certificate has read a real PID (2026-11-12)
 >
@@ -152,13 +160,12 @@ AUEYGStoAiEA7JYFAOxqjqFfNlyAjmJDWM20+2u5LTkiNLgVcry9kQg=
 > `credential valid … key via x5c`. The migration is therefore not a leap of faith. Three findings
 > from that run:
 >
-> - **A single certificate in `x5c` was accepted.** The hub's intermediate CA cannot be fetched —
->   its AIA, `https://eudi-hub.gov.de/trust/sandbox-access-certificates.pem`, returns the portal's
->   error page with **HTTP 200**, and `/trust` is an empty shell. So the request carried the leaf
->   alone and the wallet took it, because it ships the hub's trust list. Read that as an observation
->   about this wallet build, not as licence to ship leaf-only: HAIP 1.0 §5 still asks for the path,
->   and a `200` serving HTML is worth reporting to `partner@d-you.help` — a 404 would at least be
->   detectable.
+> - **A single certificate in `x5c` was accepted.** On that day the hub's intermediate CA could not
+>   be fetched — its AIA, `https://eudi-hub.gov.de/trust/sandbox-access-certificates.pem`, returned
+>   the portal's error page with **HTTP 200**. So the request carried the leaf alone and the wallet
+>   took it, because it ships the hub's trust list. Read that as an observation about this wallet
+>   build, not as licence to ship leaf-only: HAIP 1.0 §5 still asks for the path. By 2026-11-30 the
+>   AIA served the right CA; if it breaks again, check the body, not the status code.
 > - **The issuer side is untouched.** The D-Trust anchors still resolve the credential; the hub
 >   governs the relying party's certificate, not the PID issuer's.
 > - **Check every registration certificate the portal issues**, by decoding its `credentials`
@@ -178,15 +185,22 @@ AUEYGStoAiEA7JYFAOxqjqFfNlyAjmJDWM20+2u5LTkiNLgVcry9kQg=
 >   there is no reason to think this one stays loose. Have the portal fix it; just do not spend a
 >   day hunting it when something else is broken.
 >
+>   The registration certificate was reissued on 2026-11-30 with the mdoc entry as `mso_mdoc` and
+>   `meta.doctype_value`, and that is what runs in production. On the same day the wallet refused
+>   every request for at least half an hour with `.authorizationPolicyNotMet` /
+>   `claimNotFound: eu.europa.ec.eudi.pid.1/family_name` — against the old certificate and the
+>   corrected one alike, with a credential that held the claim. It cleared with no change on the
+>   verifier's side. If that error appears, retry later before reissuing anything.
+>
 > The certificate also differs from the old one in ways that did not matter here but might
 > elsewhere: no Extended Key Usage (the old one carried `1.0.18013.5.1.6`), a Key Usage of
 > `Non Repudiation` alone, and a Subject Alternative Name pointing at the organisation's
 > information page rather than the verifier's address — harmless under the `x509_hash` client
 > identifier, which is a hash rather than a name, but a blocker under `x509_san_dns`.
 >
-> **The registrar's PKI has changed, and those last two rows describe the old one.** Verified
-> 2026-11-12. The certificate reissued on 2026-11-04 comes from a two-level hierarchy and names
-> different endpoints; old and new are served side by side:
+> **Before the hub, the sandbox's own PKI had changed once, and the last two rows of the table above
+> describe its first version.** Verified 2026-11-12. The certificate reissued on 2026-11-04 comes
+> from a two-level hierarchy and names different endpoints; old and new are served side by side:
 >
 > ```
 > German Registrar Root CA                     self-signed, to 2036-10-12   /api/pki/root.der
@@ -209,13 +223,6 @@ AUEYGStoAiEA7JYFAOxqjqFfNlyAjmJDWM20+2u5LTkiNLgVcry9kQg=
 > wallet follows what the certificate says, not what a document says. And this hierarchy is why the
 > request object carries **two** certificates in `x5c`: the leaf and Access Certificate CA 1, with
 > the root left out, which is what HAIP 1.0 section 5 asks for.
->
-> Separately, a portal at `portal.eudi-hub.gov.de` ("Organisationsverwaltungsportal — manage your
-> organization in the EUDI Hub") has appeared alongside `sandbox.eudi-wallet.org`. It is a Next.js
-> application whose own CSP header names exactly two backends, `account.eudi-hub.gov.de` and
-> `api.eudi-hub.gov.de`; neither exposes OIDC discovery or an OpenAPI document publicly, and the old
-> sandbox does not redirect to it. Whether certificates issued through it carry yet other endpoints
-> can only be read off such a certificate.
 
 Checks worth running after any reissue:
 
@@ -325,21 +332,22 @@ The German wallet fails in **two** independent places, depending on which backen
 Two distinct trust checks are involved:
 
 1. **Verifier trust** — does the wallet trust *us* (the relying party)? EUDIWalletDE uses the German
-   RP Access CA as trust anchor, not the EU reference CA.
+   relying-party access CAs — today the EUDI Hub's — as trust anchors, not the EU reference CA.
 2. **Issuer trust** — does the backend trust the *issuer* of the presented PID? The German PID is
-   issued by the Bundesdruckerei prototype issuer, which `eudiw.dev` does not trust; a self-hosted
+   issued by the Bundesdruckerei test issuer, which `eudiw.dev` does not trust; a self-hosted
    backend can be configured to accept it.
 
-Additionally the German PID differs at the **data layer**: it uses the credential type
-`https://demo.pid-issuer.bundesdruckerei.de/credentials/pid/1.0` and the OIDC-style claim name
-**`birthdate`** (not `birth_date`). This is already handled — see `GermanPidVctValues` in
-`VerifierSettings` and the extra DCQL alternative built in `VerifierApiService`; the response parser
-accepts `birthdate` as an alias.
+The German PID also differed at the **data layer** at first: the Bundesdruckerei prototype used the
+credential type `https://demo.pid-issuer.bundesdruckerei.de/credentials/pid/1.0`. Today's PID uses
+`urn:eudi:pid:de:1` for SD-JWT VC and the EU doctype `eu.europa.ec.eudi.pid.1` for mdoc, so what
+remains is the usual SD-JWT spelling (`birthdate`, `nationalities`). Both are handled — see
+`GermanPidVctValues` in `VerifierSettings`; the response parser accepts `birthdate` as an alias.
 
-## 5. The SPRIND path (to a trusted German verifier)
+## 5. The registrar path (to a trusted German verifier)
 
-To make EUDIWalletDE accept us, we need a Relying-Party Access Certificate from the **German RP
-Access CA**, issued via the **SPRIND sandbox**. Per SPRIND: *"everyone in Germany that wants to
+To make EUDIWalletDE accept us, we need a relying-party access certificate the wallet trusts. Since
+19 November 2026 it is issued by the **EUDI Hub** (<https://portal.eudi-hub.gov.de/>); before that,
+by the interim **SPRIND sandbox**, of which SPRIND said *"everyone in Germany that wants to
 participate has to pass this sandbox."*
 
 Steps:
@@ -348,10 +356,14 @@ Steps:
    carries — the portrait, document number, sex, e-mail, phone number and expiry date are **not**
    included, so a use case built around them cannot be fulfilled.
 2. Submit the **intent form** (linked from the BMI developer guide).
-3. Attend the monthly **kick-off call** → receive Closed-Beta wallet access + **Registrar portal**
-   access (`https://sandbox.eudi-wallet.org/`).
-4. Configure Access/Registration Certificates in the registrar → download a **PKCS#12 (`.p12`)**
-   with the private key + RP access certificate.
+3. Attend the monthly **kick-off call** → receive Closed-Beta wallet access. Registrar access was
+   part of this step while the SPRIND sandbox issued the certificates.
+4. Register at the EUDI Hub portal — account, organisation, the credentials you request — and
+   create the access and registration certificates from that configuration. The hub delivers the
+   access certificate and its private key separately; combine them into a **PKCS#12 (`.p12`)** if
+   your host expects one, as
+   [step 4b of the walkthrough](../samples/GermanPidTessioVerifier/SCHRITT-FUER-SCHRITT.md#4b-du-hast-nur-pem-dateien-dann-baust-du-die-p12-selbst)
+   shows.
 
    **Put both PID formats into one Registration Certificate.** Its `credentials` array takes
    several entries, and a certificate listing `mso_mdoc` (doctype `eu.europa.ec.eudi.pid.1`)
@@ -367,9 +379,12 @@ Steps:
    through the registrar — cheaper to get it right in one go.
 
    Mind the per-format spelling: `birth_date`/`nationality` in mso_mdoc are `birthdate`/
-   `nationalities` in SD-JWT VC.
-5. Load that `.p12` into the verifier backend's JAR-signing keystore. Its `x5c` is then trusted by
-   EUDIWalletDE.
+   `nationalities` in SD-JWT VC. Give every attribute its own `claim` entry, and declare the mdoc
+   entry as `format: "mso_mdoc"` with `meta.doctype_value` —
+   [german-pid-presentation.md](german-pid-presentation.md) shows why.
+5. Give that `.p12` to whatever signs the request objects — this app's
+   `InProcess:AccessCertificatePath`, or a verifier backend's JAR-signing keystore. Its `x5c` is
+   then trusted by EUDIWalletDE.
 
 Production RP registration additionally requires a German legal entity + official registration
 number; the sandbox is the test track before that. Timeline: sandbox since Dec 2025 for selected
@@ -408,14 +423,15 @@ not yet apply.
 - The app image (`ghcr.io/mibuw/mieudiverifier:latest`) publishes no host ports; a **reverse proxy**
   (Caddy) terminates TLS and forwards to the container on port 5050. The public demo runs at
   `https://mieudiverifier.mitterbucher.com`.
-- The German backend instance is a **separate** container, running from
-  [`docker/docker-compose.de-backend.yml`](../docker/docker-compose.de-backend.yml): the
-  SPRIND-issued `.p12` is mounted as its keystore, a reverse-proxy route points its public host at
-  it, and `EUDI_VerifierSettings__Backends__de` on the app selects it. Without that entry the app
-  simply serves `eu` only, and the demo page hides the ecosystem switcher.
-- **Single domain:** the access certificate's SAN is the app's own host, so the wallet-facing
-  endpoints must live under it. Caddy routes `/wallet/*` on `mieudiverifier.mitterbucher.com` to the
-  German backend and everything else to the app.
+- **Since 2026-11-11 the German path needs no second container.** The app verifies in process and
+  serves the wallet-facing endpoints itself, under `/verify`, on its own host. Its access
+  certificate, registration certificate and the PID issuer's trust anchors are mounted read-only
+  into the app container.
+- Until then the German path ran through a **separate** backend container from
+  [`docker/docker-compose.de-backend.yml`](../docker/docker-compose.de-backend.yml), with the
+  access certificate's `.p12` as its keystore, Caddy routing `/wallet/*` to it, and
+  `EUDI_VerifierSettings__Backends__de` on the app selecting it. That template remains a working
+  alternative.
 
 ## Sources
 
@@ -426,3 +442,5 @@ not yet apply.
 - [Bundesdruckerei prototype PID issuer — SD-JWT](https://demo.pid-issuer.bundesdruckerei.de/sdjwt)
 - [BMI developer guide — RP onboarding](https://bmi.usercontent.opencode.de/eudi-wallet/developer-guide/rp/onboarding/rp_highlevel_onboarding/)
 - [SPRIND EUDI Wallet](https://www.sprind.org/en/actions/strategic-projects/eudi-wallet)
+- [EUDI Hub — sandbox migration](https://eudi-hub.gov.de/de/start/sandbox-migration) and
+  [portal](https://portal.eudi-hub.gov.de/)
