@@ -18,7 +18,8 @@ Verified end-to-end on **4 November 2026** with a verifier backend on both paths
 **11 November 2026** for the German path with no backend at all — a real presentation from the
 German EUDI Wallet through this app, which is what
 [mieudiverifier.mitterbucher.com](https://mieudiverifier.mitterbucher.com/?backend=de) has served
-since. Publicly testable examples of the German ecosystem are hard to come by, so both are open
+since. Last re-verified there on **30 November 2026**, on Tessio.Verifier 0.39.0 (package 2.2.0)
+with a reissued Registration Certificate. Publicly testable examples of the German ecosystem are hard to come by, so both are open
 here — code, deployment templates and the trust analysis behind them.
 
 | Ecosystem | Wallet | Verifier identity | Verified by | Try it |
@@ -56,7 +57,8 @@ name, date of birth, place of birth, nationality, issuing authority and issuing 
 Registration Certificate covers. The EU path sends the Wallet-RP Intended Use id `TEST-01`
 (eudiw.dev has required a registration certificate since August 2026 — see
 [Multiple trust ecosystems](#multiple-trust-ecosystems-backend)). The German path first completed on
-28 July 2026, through a backend; the backend-free one on 11 November 2026.
+28 July 2026, through a backend; the backend-free one on 11 November 2026, last re-verified on
+30 November 2026.
 
 Pick your ecosystem with the switcher above the QR code — each has its own QR code, because a
 request object is signed by one access certificate and carries one `client_id`. The app ties the
@@ -370,9 +372,10 @@ an SD-JWT VC certificate. `IntendedUseIds` maps a backend to a Wallet-RP Intende
 >
 > **Status:** the public demo completes a presentation with **both** wallets — the EUDI reference
 > wallet via `eu` and the German EUDI Wallet (SPRIND sandbox) via `de`. The German path was last
-> re-verified on **4 November 2026** against the d-you wallet, releasing all **seven** PID
-> attributes, in separate runs through `dc+sd-jwt` and `mso_mdoc`, which the request offers as
-> alternatives for the wallet to choose from. That day also moved the
+> re-verified on **30 November 2026**, in process, releasing all **seven** PID attributes as
+> `mso_mdoc`. Through the backend it was last verified on **4 November 2026** against the d-you
+> wallet, again with all seven attributes, in separate runs through `dc+sd-jwt` and `mso_mdoc`,
+> which the request offers as alternatives for the wallet to choose from. That day also moved the
 > default to `request_uri_method=get` and required the Registration Certificate to be reissued
 > with one `claim` entry per attribute — a single entry listing several names grants only the
 > first. The German path first completed on **28 July 2026**; the EU path was re-verified on
