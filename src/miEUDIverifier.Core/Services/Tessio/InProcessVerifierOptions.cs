@@ -115,10 +115,13 @@ public sealed class InProcessVerifierOptions
     /// nothing.
     /// </para>
     /// <para>
-    /// The regulation leaves an issuer one way to use a separate status list CA: carry the
+    /// The regulation leaves an issuer two ways to use a separate status list CA: carry the
     /// <c>certificate</c> element in the MSO's revocation reference (-06.1), which anchors the list
-    /// on its own. This PID does not carry it. Asked upstream in case there is a route neither side
-    /// sees; until then, the backend path is the one that checks revocation.
+    /// on its own, or sign the list under the CA that signs its Document Signers. This PID does
+    /// neither. Upstream confirmed that reading (Tessio issue 192): the issuer is out of line, the
+    /// library keeps the strict rule, and no option to relax it will be added. So this stays off
+    /// until the PID provider changes, not until Tessio does. Meanwhile the backend path is the one
+    /// that checks revocation.
     /// </para>
     /// </remarks>
     public bool CheckRevocation { get; set; }

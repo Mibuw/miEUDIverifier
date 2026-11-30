@@ -39,8 +39,9 @@ ClientMetadata.Build, so the old three-argument signature no longer exists at th
 Not fixed upstream yet, so every workaround in this package stays: verifier_info still needs the
 request builder here (issue 185, PR 187), there is still no option for the return redirect
 (issue 191, use ReturnPageHtml), and revocation still cannot be checked against this issuer
-(issue 192). 0.39.0's new CertificateRevocationPolicy checks the certificates of an anchored chain,
-which is a different thing from the MSO status list that issue 192 is about.
+(issue 192, where upstream ruled the issuer out of line and keeps the strict check, so only the PID
+provider can change this). 0.39.0's new CertificateRevocationPolicy checks the certificates of an
+anchored chain, which is a different thing from the MSO status list that issue 192 is about.
 
 2.1.0 — Ships net10.0 as well as net8.0.
 A net10.0 application given the net8.0 asset built fine and then threw on startup:
