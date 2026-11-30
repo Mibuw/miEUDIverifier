@@ -58,7 +58,7 @@ var identity    = await verifier.ExtractIdentityDataAsync(envelope, options: nul
 Earlier versions of this sample carried two files of their own,
 `RegistrationCertificateRequestBuilder.cs` and `AccessCertificateChain.cs`, because the
 registration certificate travels in the `verifier_info` claim — inside the signature, so it cannot
-be bolted on afterwards — and Tessio 0.30.2 has no option for it
+be bolted on afterwards — and no Tessio release up to 0.39.0 has an option for it
 ([issue 185](https://github.com/tripledownab/tessio-verifier/issues/185), with
 [pull request 187](https://github.com/tripledownab/tessio-verifier/pull/187) pending).
 
@@ -308,7 +308,7 @@ confirmation, and showing it is the point. This sample leaves it on.
 `VerifierOptions.PublicTrustListSources`. It is an allowlist by design, not a rule guessing which
 strings are safe.
 
-**Serve your own return page.** `MapTessioVerifier` maps the route and 0.30.2 has no option to turn
+**Serve your own return page.** `MapTessioVerifier` maps the route and no release up to 0.39.0 has an option to turn
 it off, but a host can shadow it the same way this sample shadows the hosted start page — with
 middleware ahead of routing:
 

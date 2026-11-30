@@ -92,6 +92,13 @@ public static class TessioVerifierExtensions
         // Revocation checking. Off for the German PID, and that is a gap rather than a preference:
         // see InProcessVerifierOptions.CheckRevocation, which explains why it cannot currently be
         // on and what the consequence is.
+        //
+        // AcceptDeviceMac is left at its default, which refuses a deviceMac. The library made that
+        // opt-in in 0.32.0 for a reason worth keeping: a deviceMac is keyed with the request's
+        // response encryption key, so accepting one makes that key's secrecy part of holder
+        // binding. Nothing is lost here -- the request does not advertise deviceMac either (the
+        // default of ClientMetadata.Build), so a wallet that honours what it is offered answers
+        // with a deviceSignature, which is what the German wallet does.
         services.AddSingleton(sp => new MdocVerifier(
             sp.GetRequiredService<ITrustListResolver>(),
             new MdocVerifierOptions { CheckStatus = options.CheckRevocation },

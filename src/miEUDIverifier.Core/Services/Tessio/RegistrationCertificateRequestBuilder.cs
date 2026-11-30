@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
@@ -15,8 +15,8 @@ namespace miEUDIverifier.Services.Tessio;
 /// <remarks>
 /// <para>
 /// Why this exists: the registration certificate travels in <c>verifier_info</c>, which is inside
-/// the signature, and release 0.30.2 has no option to put it there (upstream issue 185, pull
-/// request 187). When that lands, delete this class and register
+/// the signature, and no release up to 0.39.0 has an option to put it there (upstream issue 185,
+/// pull request 187). When that lands, delete this class and register
 /// <see cref="SignedPresentationRequestBuilder"/> directly with <c>VerifierInfoJson</c> set.
 /// </para>
 /// <para>

@@ -3,7 +3,7 @@
   <PropertyGroup>
     <PackageId>miEUDIverifier.Core</PackageId>
     <!-- Baseline for local `dotnet pack`; CI overrides it from the v* tag (-p:Version=). -->
-    <VersionPrefix>2.1.0</VersionPrefix>
+    <VersionPrefix>2.2.0</VersionPrefix>
     <Authors>Wolfgang Mitterbucher</Authors>
     <Copyright>Copyright © Wolfgang Mitterbucher</Copyright>
     <Description>Reusable .NET 8 library to read EUDI Wallet PID identity data over OpenID4VP, two ways behind one contract: in process with no verifier backend (hosting the wallet-facing endpoints and verifying the presentation itself, for an ecosystem whose relying-party access certificate you hold), or through the EUDI Verifier Backend REST API. Builds the DCQL request (mso_mdoc and SD-JWT VC), waits for the wallet response and extracts the identity data, including SD-JWT disclosure parsing. Requires the ASP.NET Core shared framework.</Description>
@@ -14,6 +14,34 @@
     <PackageTags>eudi;eudi-wallet;eudi-verifier;openid4vp;eidas2;digital-identity;verifiable-credentials;pid;mdoc;sd-jwt;iso18013-5</PackageTags>
     <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
     <PackageReleaseNotes>
+2.2.0 — Tessio.Verifier 0.30.2 -> 0.39.0 (nine releases).
+No API of this package changes, and nothing in it needed editing to compile. What changes is what
+the underlying verifier accepts, so read this before upgrading a deployment that is working.
+Stricter on the response side, in ways that can refuse a presentation that passed before:
+- 0.37.0 refuses an mdoc claim value it cannot carry as signed, rather than reporting something
+  close to it: text that is not UTF-8, a date tag other than 0 or 1004, tag 0/1004 on text that is
+  not that date, NaN and infinity, undefined, an IssuerSignedItem with no elementValue. An issuer
+  that signs a date as tag 1 or tag 100 is now refused. Indefinite-length strings are now read
+  correctly instead of coming through as null.
+- 0.36.0 refuses CBOR that gives a map key twice, compared by decoded value, and bounds every
+  failure message and presenter value with an ellipsis.
+- 0.38.0 reads every text through one strict UTF-8 reader.
+- 0.35.0 refuses a deviceAuth carrying both deviceSignature and deviceMac, or either twice.
+What was checked here is the request side: the request objects this package builds are what 0.30.2
+produced, claim for claim, including client_metadata -- deviceauth_alg_values stays [-7, -9], so no
+deviceMac is advertised, and MdocVerifierOptions.AcceptDeviceMac is left at its default, which
+refuses one. The stricter response-side reading above cannot be checked without a presentation from
+a real wallet; verify one against your own issuer before trusting a deployment to it. That
+default is deliberate: a deviceMac is keyed with the request's response encryption key, which would
+make that key's secrecy part of holder binding.
+Recompiling matters rather than swapping the assembly: 0.33.0 added an optional parameter to
+ClientMetadata.Build, so the old three-argument signature no longer exists at the binary level.
+Not fixed upstream yet, so every workaround in this package stays: verifier_info still needs the
+request builder here (issue 185, PR 187), there is still no option for the return redirect
+(issue 191, use ReturnPageHtml), and revocation still cannot be checked against this issuer
+(issue 192). 0.39.0's new CertificateRevocationPolicy checks the certificates of an anchored chain,
+which is a different thing from the MSO status list that issue 192 is about.
+
 2.1.0 — Ships net10.0 as well as net8.0.
 A net10.0 application given the net8.0 asset built fine and then threw on startup:
 "Could not load file or assembly 'Microsoft.Bcl.Cryptography'". X509CertificateLoader comes from

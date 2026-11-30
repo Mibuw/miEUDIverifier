@@ -27,7 +27,7 @@
   <ItemGroup>
     <!-- Verifies presentations in process, so the German path needs no verifier backend container.
          AspNetCore pulls in Core, Core.Mdoc, OpenId4Vp and Trust. -->
-    <PackageReference Include="Tessio.Verifier.AspNetCore" Version="0.30.2" />
+    <PackageReference Include="Tessio.Verifier.AspNetCore" Version="0.39.0" />
     <!-- QR code generation -->
     <PackageReference Include="QRCoder" Version="1.8.1" />
     <!-- DI / Options / Logging (Abstractions) -->
