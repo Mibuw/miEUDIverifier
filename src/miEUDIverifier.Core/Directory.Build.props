@@ -15,8 +15,9 @@
     <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
     <PackageReleaseNotes>
 2.2.0 — Tessio.Verifier 0.30.2 -> 0.39.0 (nine releases).
-No API of this package changes, and nothing in it needed editing to compile. What changes is what
-the underlying verifier accepts, so read this before upgrading a deployment that is working.
+One addition to the API, InProcessVerifierOptions.ReturnPageHtml, described below; nothing else
+changes, and nothing needed editing to compile against 0.39.0. What changes is what the underlying
+verifier accepts, so read this before upgrading a deployment that is working.
 Stricter on the response side, in ways that can refuse a presentation that passed before:
 - 0.37.0 refuses an mdoc claim value it cannot carry as signed, rather than reporting something
   close to it: text that is not UTF-8, a date tag other than 0 or 1004, tag 0/1004 on text that is
@@ -37,6 +38,12 @@ presented a sandbox PID from the Bundesdruckerei test issuer -- all seven attrib
 tag 1004 -- through the in-process path, and 0.39.0 accepted it. The disclosed values were all
 ASCII, so the strict UTF-8 reader has not yet met a multi-byte name. One issuer is not every issuer:
 verify a presentation against your own before trusting a deployment to the stricter reading.
+New: InProcessVerifierOptions.ReturnPageHtml. After a presentation the wallet opens the verifier's
+return page on the holder's phone, where Tessio.Verifier hosts a demo page of its own. This takes a
+complete HTML document and serves it for {RoutePrefix}/{session}/return instead; unset keeps the
+library's page. It gives up the same-device response code that page redeems, so a same-device
+deployment should leave it unset. The value is written as given: the deployment's own markup,
+never anything built from user input.
 Recompiling matters rather than swapping the assembly: 0.33.0 added an optional parameter to
 ClientMetadata.Build, so the old three-argument signature no longer exists at the binary level.
 Not fixed upstream yet, so every workaround in this package stays: verifier_info still needs the
