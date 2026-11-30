@@ -30,10 +30,13 @@ Stricter on the response side, in ways that can refuse a presentation that passe
 What was checked here is the request side: the request objects this package builds are what 0.30.2
 produced, claim for claim, including client_metadata -- deviceauth_alg_values stays [-7, -9], so no
 deviceMac is advertised, and MdocVerifierOptions.AcceptDeviceMac is left at its default, which
-refuses one. The stricter response-side reading above cannot be checked without a presentation from
-a real wallet; verify one against your own issuer before trusting a deployment to it. That
-default is deliberate: a deviceMac is keyed with the request's response encryption key, which would
-make that key's secrecy part of holder binding.
+refuses one. That default is deliberate: a deviceMac is keyed with the request's response
+encryption key, which would make that key's secrecy part of holder binding.
+The response side was then checked with a real presentation: on 2026-11-30 the German EUDI Wallet
+presented a sandbox PID from the Bundesdruckerei test issuer -- all seven attributes, birth_date as
+tag 1004 -- through the in-process path, and 0.39.0 accepted it. The disclosed values were all
+ASCII, so the strict UTF-8 reader has not yet met a multi-byte name. One issuer is not every issuer:
+verify a presentation against your own before trusting a deployment to the stricter reading.
 Recompiling matters rather than swapping the assembly: 0.33.0 added an optional parameter to
 ClientMetadata.Build, so the old three-argument signature no longer exists at the binary level.
 Not fixed upstream yet, so every workaround in this package stays: verifier_info still needs the
