@@ -187,10 +187,12 @@ AUEYGStoAiEA7JYFAOxqjqFfNlyAjmJDWM20+2u5LTkiNLgVcry9kQg=
 >
 >   The registration certificate was reissued on 2026-11-30 with the mdoc entry as `mso_mdoc` and
 >   `meta.doctype_value`, and that is what runs in production. On the same day the wallet refused
->   every request for at least half an hour with `.authorizationPolicyNotMet` /
->   `claimNotFound: eu.europa.ec.eudi.pid.1/family_name` — against the old certificate and the
->   corrected one alike, with a credential that held the claim. It cleared with no change on the
->   verifier's side. If that error appears, retry later before reissuing anything.
+>   every request with `.authorizationPolicyNotMet` / `claimNotFound:
+>   eu.europa.ec.eudi.pid.1/family_name` — against the old certificate and the corrected one alike,
+>   with a credential that held the claim. It recurred on 2026-12-14, and that time renewing the PID
+>   in the wallet fixed it: the wallet had used up the PID's one-time credentials and reported the
+>   first requested claim as missing. If that error appears, renew the PID before reissuing
+>   anything; [german-pid-presentation.md](german-pid-presentation.md) has the detail.
 >
 > The certificate also differs from the old one in ways that did not matter here but might
 > elsewhere: no Extended Key Usage (the old one carried `1.0.18013.5.1.6`), a Key Usage of

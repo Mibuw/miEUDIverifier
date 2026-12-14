@@ -22,15 +22,16 @@ back empty-handed.
 
 > **Update, 2026-11-30.** The certificates now come from the EUDI Hub instead of the interim SPRIND
 > sandbox. A newer wallet build also checks the registration certificate in a validator of its own
-> (`WrpRegistrationValidator`); on 2026-11-30 it refused correct certificates for at least half an
-> hour before it cleared — see the end of section 1.
+> (`WrpRegistrationValidator`); on 2026-11-30 and 2026-12-14 it refused correct certificates. The
+> cause was in the wallet, which had run out of one-time credentials for the PID; renewing the PID
+> fixed it — see the end of section 1.
 
 ## 0. Status — full PID attribute set verified (last on 2026-11-30)
 
 **In process — since 2026-11-11, last verified 2026-11-30.** The application presents all seven PID
-attributes as `mso_mdoc` with no verifier backend, on Tessio.Verifier 0.39.0, with access and
-registration certificates from the EUDI Hub. The registration certificate in production since
-2026-11-30 declares its mdoc entry as `format: "mso_mdoc"` with `meta.doctype_value`.
+attributes as `mso_mdoc` with no verifier backend, on Tessio.Verifier 0.39.0 (0.47.1 verified
+locally on 2026-12-14), with access and registration certificates from the EUDI Hub. The
+registration certificate in production since 2026-11-30 declares its mdoc entry as `format: "mso_mdoc"` with `meta.doctype_value`.
 
 **Through a backend — verified 2026-11-04.** The `de` backend completed a presentation of all seven
 PID attributes against the d-you wallet, then with SPRIND sandbox certificates. The request offered
@@ -123,17 +124,24 @@ not `dc+sd-jwt` with `meta.vct_values`. A certificate issued the wrong way round
 presentation — the wallet build of the time matched claim paths and the type value only — but it is
 wrong, and the one in production was replaced on 2026-11-30.
 
-**A refusal that is not your certificate.** On 2026-11-30 the wallet refused every request for at
-least half an hour with
+**A refusal that is not your certificate.** On 2026-11-30, and again on 2026-12-14, the wallet
+refused every request with
 
 ```
+EudiWalletKit : Credential … does not satisfy query credential: Claim not found: eu.europa.ec.eudi.pid.1/family_name
 WrpRegistrationValidator : Error in validate registration certificate: … claimNotFound
 OpenId4VpService : Invalid resolution: .authorizationPolicyNotMet Claim not found: eu.europa.ec.eudi.pid.1/family_name
 ```
 
-— against the old certificate and the corrected one alike, and with a credential that held the
-claim. It cleared with no change on the verifier's side. If you see it, retry later before
-reissuing anything.
+— against the old certificate and the corrected one alike, and against an unchanged production
+deployment as much as a test build. The PID it held showed every attribute. The cause is in the
+wallet: it keeps the PID as a batch of one-time credentials, and once they are used up it drops the
+PID from the presentation while still matching it by type. With no data left to look in, the first
+requested claim is reported missing, and because that happens while the registration certificate is
+checked, it reads like a certificate fault. Test runs with many scans use the batch up. On
+2026-12-14, renewing the PID in the wallet fixed it at once. If you see this error, renew the PID
+before reissuing anything; and scan a deployment that is known to work, which tells the two causes
+apart.
 
 ## 2. `request_uri` is single-use — and some wallet builds resolve it twice
 

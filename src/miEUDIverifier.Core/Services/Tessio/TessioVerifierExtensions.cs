@@ -114,6 +114,7 @@ public static class TessioVerifierExtensions
             verifier.RequestedClaims = requestedClaims.ToList();
             verifier.ResponseMode = options.ResponseMode;
             verifier.SessionLifetime = options.SessionLifetime;
+            verifier.ReturnRedirect = options.ReturnRedirect;
 
             // Only a presentation that actually verified completes the session, so a failed attempt
             // leaves the session open for the holder to try again.

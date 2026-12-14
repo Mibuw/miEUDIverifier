@@ -1,3 +1,4 @@
+using Tessio.Verifier.AspNetCore;
 using Tessio.Verifier.OpenId4Vp;
 
 namespace miEUDIverifier.Services.Tessio;
@@ -155,6 +156,27 @@ public sealed class InProcessVerifierOptions
     /// </para>
     /// </remarks>
     public string? ReturnPageHtml { get; set; }
+
+    /// <summary>
+    /// Whether the phone is sent to a page at all after a cross-device presentation. Defaults to
+    /// <see cref="ReturnRedirect.Always"/>, which is what every release up to 2.2.0 did.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Passed through to the library (<c>VerifierOptions.ReturnRedirect</c>, Tessio 0.40.0).
+    /// <see cref="ReturnRedirect.Always"/> answers every processed response with a redirect, so
+    /// after a QR code scan the wallet opens the return page on the phone: the library's, or
+    /// <see cref="ReturnPageHtml"/> where it is set.
+    /// </para>
+    /// <para>
+    /// <see cref="ReturnRedirect.SameDeviceOnly"/> answers a cross-device response with no
+    /// redirect, so the phone is given no page to open and <see cref="ReturnPageHtml"/> is never
+    /// shown after a scan. What the holder sees then is the wallet's own business. The cost is
+    /// that the answer tells the wallet which flow it is in. A same-device session keeps its
+    /// redirect either way, because HAIP 1.0 section 5.1 requires it.
+    /// </para>
+    /// </remarks>
+    public ReturnRedirect ReturnRedirect { get; set; } = ReturnRedirect.Always;
 
     /// <summary>
     /// Throws when something required is missing, naming the setting. Called at startup so a

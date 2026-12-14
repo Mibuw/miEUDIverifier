@@ -44,6 +44,7 @@ code. _The public instance comes with no guarantee of availability._
 | 11 Nov 2026 | German path in process, with no backend at all (package 2.0.0, Tessio.Verifier 0.30.2) |
 | 12 Nov 2026 | German path with access and registration certificates from the EUDI Hub |
 | 30 Nov 2026 | German path on Tessio.Verifier 0.39.0 (package 2.2.0) with a reissued Registration Certificate, locally and in production |
+| 14 Dec 2026 | German path on Tessio.Verifier 0.47.1 (package 2.3.0), locally |
 
 </details>
 
@@ -133,15 +134,18 @@ minimisation, and the certificate pitfalls that all surface in the wallet as the
 ### A page opens on the phone afterwards
 
 After the wallet finishes an in-process presentation, a browser page opens on the holder's phone.
-Tessio.Verifier answers every processed response with a `redirect_uri`, so a wallet cannot tell a
-cross-device session from a same-device one by the shape of the answer. HAIP 1.0 §5.1 requires that
-member for the same-device flow, OpenID4VP 1.0 §8.2 leaves it optional, and the reference backend
-sends nothing — which is why it is new rather than wrong.
+By default Tessio.Verifier answers every processed response with a `redirect_uri`, so a wallet
+cannot tell a cross-device session from a same-device one by the shape of the answer. HAIP 1.0 §5.1
+requires that member for the same-device flow, OpenID4VP 1.0 §8.2 leaves it optional, and the
+reference backend sends nothing — which is why it is new rather than wrong.
 
 The library's own page shows its name and the disclosed attributes. A deployment can serve its own
 instead: `InProcessVerifierOptions.ReturnPageHtml` in the library, or `InProcess:ReturnPageHeading`
 in this app, which the public instance uses. What that page discloses and the trade-offs are set out
 in [the sample's README](samples/GermanPidTessioVerifier/README.md#a-page-opens-on-the-phone-afterwards).
+Or no page at all: `InProcess:ReturnRedirect` set to `SameDeviceOnly` answers a scanned QR code's
+presentation without a redirect, at the cost of telling the wallet which flow it is in. A
+same-device session keeps its redirect either way.
 
 ## What it reads
 
@@ -294,6 +298,7 @@ under `VerifierSettings:InProcess`:
 | `InProcess:IssuerTrustAnchorDirectory` | The PID issuer's CA certificates. Without them a presentation verifies cryptographically and is still refused as untrusted |
 | `InProcess:RequestedClaims` | What to ask for; default all seven. Must stay within the Registration Certificate |
 | `InProcess:ReturnPageHeading` | Heading of this app's own page on the holder's phone |
+| `InProcess:ReturnRedirect` | `Always` (default): a page opens on the phone after a scan. `SameDeviceOnly`: no page after a scan |
 | `InProcess:CheckRevocation` | Off, [for a documented reason](src/miEUDIverifier.Core/Services/Tessio/InProcessVerifierOptions.cs) |
 
 The chain matters, not just the leaf: HAIP 1.0 §5 and ETSI TS 119 472-2 §6.4.2 want the access

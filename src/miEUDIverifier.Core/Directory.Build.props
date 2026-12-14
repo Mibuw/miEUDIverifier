@@ -3,7 +3,7 @@
   <PropertyGroup>
     <PackageId>miEUDIverifier.Core</PackageId>
     <!-- Baseline for local `dotnet pack`; CI overrides it from the v* tag (-p:Version=). -->
-    <VersionPrefix>2.2.0</VersionPrefix>
+    <VersionPrefix>2.3.0</VersionPrefix>
     <Authors>Wolfgang Mitterbucher</Authors>
     <Copyright>Copyright © Wolfgang Mitterbucher</Copyright>
     <Description>Reusable .NET 8 library to read EUDI Wallet PID identity data over OpenID4VP, two ways behind one contract: in process with no verifier backend (hosting the wallet-facing endpoints and verifying the presentation itself, for an ecosystem whose relying-party access certificate you hold), or through the EUDI Verifier Backend REST API. Builds the DCQL request (mso_mdoc and SD-JWT VC), waits for the wallet response and extracts the identity data, including SD-JWT disclosure parsing. Requires the ASP.NET Core shared framework.</Description>
@@ -14,6 +14,41 @@
     <PackageTags>eudi;eudi-wallet;eudi-verifier;openid4vp;eidas2;digital-identity;verifiable-credentials;pid;mdoc;sd-jwt;iso18013-5</PackageTags>
     <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
     <PackageReleaseNotes>
+2.3.0 — Tessio.Verifier 0.39.0 -> 0.47.1 (eight releases). Upgrade: 2.2.0 carries known
+vulnerabilities. Through Tessio 0.39.0 it pulls in Microsoft.Bcl.Cryptography, System.Formats.Cbor
+and System.Security.Cryptography.Cose at versions with high-severity advisories (GHSA-jhxf-6qff-p2jg,
+GHSA-8r59-977p-9r4v); 0.47.1 takes the patched 10.0.16 packages, and no vulnerable package is left.
+QRCoder moves from 1.8.1 to 1.9.0 with it, because Tessio requires that version.
+verifier_info is now signed by the library. Up to 2.2.0, RegistrationCertificateRequestBuilder took
+Tessio's request object apart and signed it again with verifier_info added, because Tessio had no
+way to send it. Tessio 0.47.0 does (PresentationRequestOptions.VerifierInfoJson), so the builder
+now passes the registration certificate through that and no longer touches a signature. Compared
+with 2.2.0 the request objects carry the same header and the same claims with the same values; only
+verifier_info now comes before client_metadata, an order JSON gives no meaning. Two changes to its
+behaviour: BuildAsync refuses options that already carry a VerifierInfoJson rather than silently
+replace it, and it no longer refuses a request delivered by value. New on it: VerifierInfoJson and
+RegistrationCertificateFormat.
+New: InProcessVerifierOptions.ReturnRedirect (Tessio 0.40.0). Always, the default, is what every
+release so far did: after a QR code scan the wallet opens the return page on the phone, the
+library's or ReturnPageHtml. SameDeviceOnly answers a cross-device response with no redirect, so
+the phone is given no page, at the cost of telling the wallet which flow it is in.
+Stricter on trust, in ways that can refuse a presentation that passed before:
+- 0.45.0 refuses a chain below the trust anchor that carries an extension the library cannot
+  process: an unknown critical extension, or policy constraints, policy mappings or inhibit
+  anyPolicy whether critical or not.
+- 0.46.0 refuses a Document Signer or status list signer whose key usage allows neither
+  digitalSignature nor nonRepudiation.
+- 0.47.0 refuses a certificate that carries one extension twice.
+- 0.41.0 adds the error code trust_anchor_refused, which can now appear in a failed result's Error.
+Unaffected here: 0.42.0's own CRL client applies only with a CertificateRevocationPolicy, which this
+package does not set, and its path base change concerns addresses this package builds itself.
+Checked with a real presentation: on 2026-12-14 the German EUDI Wallet presented a sandbox PID from
+the Bundesdruckerei test issuer, all seven attributes, through the in-process path, and 0.47.1
+accepted it, chain checks included. One issuer is not every issuer: verify a presentation against
+your own before trusting a deployment to the stricter rules.
+Revocation stays off, as in 2.2.0: 0.40.0 accepts a status list signed under the Document Signer's
+own IACA, but the German PID's list is signed under a sibling CA, which issue 192 settled.
+
 2.2.0 — Tessio.Verifier 0.30.2 -> 0.39.0 (nine releases).
 One addition to the API, InProcessVerifierOptions.ReturnPageHtml, described below; nothing else
 changes, and nothing needed editing to compile against 0.39.0. What changes is what the underlying
