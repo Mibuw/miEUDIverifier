@@ -17,15 +17,15 @@ is explained [below](#why-one-path-needs-no-backend-and-the-other-does).
 
 ## ✅ Works with two wallet ecosystems — live and testable
 
-**Last verified on 30 November 2026:** a real presentation from the German EUDI Wallet, all seven
+**Last verified on 14 December 2026:** a real presentation from the German EUDI Wallet, all seven
 PID attributes, through the public instance at
 [mieudiverifier.mitterbucher.com](https://mieudiverifier.mitterbucher.com/?backend=de) — package
-2.2.0 on Tessio.Verifier 0.39.0. Publicly testable examples of the German ecosystem are hard to come
+2.3.0 on Tessio.Verifier 0.47.1. Publicly testable examples of the German ecosystem are hard to come
 by, so everything is open here: code, deployment templates and the trust analysis behind them.
 
 | Ecosystem | Wallet | Verifier identity | Verified by | Last verified | Try it |
 |-----------|--------|-------------------|-------------|---------------|--------|
-| **Germany 🇩🇪** | German EUDI Wallet (sandbox app "d-you", closed beta) | access certificate from the [EUDI Hub](https://portal.eudi-hub.gov.de/) sandbox | **this application**, in process | 30 Nov 2026 | [`/?backend=de`](https://mieudiverifier.mitterbucher.com/?backend=de) |
+| **Germany 🇩🇪** | German EUDI Wallet (sandbox app "d-you", closed beta) | access certificate from the [EUDI Hub](https://portal.eudi-hub.gov.de/) sandbox | **this application**, in process | 14 Dec 2026 | [`/?backend=de`](https://mieudiverifier.mitterbucher.com/?backend=de) |
 | **EU reference** | EUDI Reference Wallet (iOS / Android) | eudiw.dev reference CA | the hosted backend at `verifier-backend.eudiw.dev` | 4 Nov 2026 | [`/?backend=eu`](https://mieudiverifier.mitterbucher.com/?backend=eu) |
 
 Pick the ecosystem with the switcher above the QR code. Each has its own QR code, because a request
@@ -44,7 +44,7 @@ code. _The public instance comes with no guarantee of availability._
 | 11 Nov 2026 | German path in process, with no backend at all (package 2.0.0, Tessio.Verifier 0.30.2) |
 | 12 Nov 2026 | German path with access and registration certificates from the EUDI Hub |
 | 30 Nov 2026 | German path on Tessio.Verifier 0.39.0 (package 2.2.0) with a reissued Registration Certificate, locally and in production |
-| 14 Dec 2026 | German path on Tessio.Verifier 0.47.1 (package 2.3.0), locally |
+| 14 Dec 2026 | German path on Tessio.Verifier 0.47.1 (package 2.3.0), locally and in production |
 
 </details>
 

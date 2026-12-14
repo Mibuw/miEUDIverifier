@@ -26,12 +26,12 @@ back empty-handed.
 > cause was in the wallet, which had run out of one-time credentials for the PID; renewing the PID
 > fixed it — see the end of section 1.
 
-## 0. Status — full PID attribute set verified (last on 2026-11-30)
+## 0. Status — full PID attribute set verified (last on 2026-12-14)
 
-**In process — since 2026-11-11, last verified 2026-11-30.** The application presents all seven PID
-attributes as `mso_mdoc` with no verifier backend, on Tessio.Verifier 0.39.0 (0.47.1 verified
-locally on 2026-12-14), with access and registration certificates from the EUDI Hub. The
-registration certificate in production since 2026-11-30 declares its mdoc entry as `format: "mso_mdoc"` with `meta.doctype_value`.
+**In process — since 2026-11-11, last verified 2026-12-14.** The application presents all seven PID
+attributes as `mso_mdoc` with no verifier backend, on Tessio.Verifier 0.47.1, with access and
+registration certificates from the EUDI Hub. The registration certificate in production since
+2026-11-30 declares its mdoc entry as `format: "mso_mdoc"` with `meta.doctype_value`.
 
 **Through a backend — verified 2026-11-04.** The `de` backend completed a presentation of all seven
 PID attributes against the d-you wallet, then with SPRIND sandbox certificates. The request offered
@@ -168,7 +168,7 @@ ever be needed. `get` also produces a smaller JAR. This repo defaults to `get`.
 
 ## 3. Verified working configurations
 
-**In process** — production since 2026-11-11, verified 2026-11-30:
+**In process** — production since 2026-11-11, verified 2026-12-14:
 
 ```yaml
 EUDI_VerifierSettings__InProcessBackend: "de"

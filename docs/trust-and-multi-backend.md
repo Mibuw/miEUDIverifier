@@ -21,9 +21,9 @@ multiple trust ecosystems. It is the reference for the design decisions behind
 > the EU path still uses one. Read "backend instance" below as "verifier identity", and see the
 > [README](../README.md#why-one-path-needs-no-backend-and-the-other-does) for which is which.
 
-> **Current state, 2026-11-30.** The German path verifies in process, with access and registration
+> **Current state, 2026-12-14.** The German path verifies in process, with access and registration
 > certificates from the EUDI Hub — in production since 2026-11-12; the interim SPRIND sandbox lost
-> support on 2026-11-19 — and was last verified end to end on 2026-11-30, on Tessio.Verifier 0.39.0.
+> support on 2026-11-19 — and was last verified end to end on 2026-12-14, on Tessio.Verifier 0.47.1.
 > Section 0 and its worked example record how the German path was first made to work, through a
 > backend and with sandbox certificates. They stay because the failure modes they describe have not
 > gone away.
