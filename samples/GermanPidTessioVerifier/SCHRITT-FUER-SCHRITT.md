@@ -87,7 +87,7 @@ dotnet add package miEUDIverifier.Core
 ```
 
 **Was du sehen musst:** `Wiederherstellung erfolgreich.` und in der `.csproj` eine Zeile
-`<PackageReference Include="miEUDIverifier.Core" Version="2.2.0" />` (oder neuer).
+`<PackageReference Include="miEUDIverifier.Core" Version="2.3.0" />` (oder neuer).
 
 Das ist **ein** Paket, nicht zwei. `Tessio.Verifier`, das die Protokollarbeit macht, kommt als
 Abhängigkeit mit — du musst es nicht hinzufügen und nicht direkt benutzen.

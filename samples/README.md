@@ -6,7 +6,7 @@ settings in the web server's own configuration. It has **no project reference in
 repository** — it pulls the library from NuGet exactly as any other consumer would:
 
 ```xml
-<PackageReference Include="miEUDIverifier.Core" Version="2.2.0" />
+<PackageReference Include="miEUDIverifier.Core" Version="2.3.0" />
 ```
 
 It is deliberately **not** part of `miEUDIverifier.sln`, so building the repository never depends on
@@ -24,12 +24,12 @@ Which to use:
 
 | | `GermanPidVerifier` | `GermanPidTessioVerifier` |
 |---|---|---|
-| NuGet package | `miEUDIverifier.Core` 2.2.0 | `miEUDIverifier.Core` 2.2.0 |
+| NuGet package | `miEUDIverifier.Core` 2.3.0 | `miEUDIverifier.Core` 2.3.0 |
 | Verifier backend | the Kotlin reference container | none |
 | Access and registration certificate | in the backend's configuration | in the application's configuration |
 | Credential format | `mso_mdoc` or `dc+sd-jwt`, either/or | `mso_mdoc` |
 | Revocation checked | yes, by the backend | **no** — see that sample's README |
-| Real wallet presentation | verified end to end | verified end to end (2026-11-11); package 2.2.0 again on 2026-11-30, through this repository's web app |
+| Real wallet presentation | verified end to end | verified end to end (2026-11-11); package 2.3.0 again on 2026-12-14, through this repository's web app |
 
 If you have never done this before, start with
 [`GermanPidTessioVerifier/SCHRITT-FUER-SCHRITT.md`](GermanPidTessioVerifier/SCHRITT-FUER-SCHRITT.md):
